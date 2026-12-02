@@ -1,0 +1,47 @@
+# ---------------------------------------------------------------------------
+#  Ce qui ne doit JAMAIS aller sur GitHub
+# ---------------------------------------------------------------------------
+
+# Secrets et configuration locale
+.env
+.env.local
+.env*.local
+.env.production
+.env.development
+*.pem
+*.key
+
+# Dépendances
+node_modules/
+.pnp
+.pnp.js
+.yarn/cache
+
+# Build Next.js
+.next/
+out/
+build/
+dist/
+.turbo/
+.vercel
+
+# Cache et divers
+.cache/
+.DS_Store
+Thumbs.db
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+
+# Bundle Vault (ancien mode)
+.app.tgz
+
+# Éditeurs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
