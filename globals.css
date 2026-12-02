@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Thème clair — blanc bleuté, accordé au bleu du logo */
+  --page-bg: #f4f8fd;
+  --page-fg: #0f2242;
+  --input-bg: #ffffff;
+  --input-fg: #111827;
+  --input-border: #d1d5db;
+  --muted: #6b7280;
+}
+
+html.dark {
+  /* Thème sombre — marine profond (#081634), cyan du logo pour les accents */
+  --page-bg: #081634;
+  --page-fg: #e8eef8;
+  --input-bg: #112a4d;
+  --input-fg: #e8eef8;
+  --input-border: #24406b;
+  --muted: #9db3d0;
+
+  color-scheme: dark;
+}
+
+html,
+body {
+  -webkit-font-smoothing: antialiased;
+  background: var(--page-bg);
+  color: var(--page-fg);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.card {
+  @apply rounded-2xl border border-gray-200 bg-white shadow-sm
+         dark:border-[#1e3d66] dark:bg-[#0f2a4d] dark:shadow-none;
+}
+
+.badge {
+  @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+}
+
+/* Champs de saisie : une seule règle pour tout le site. */
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  background-color: var(--input-bg);
+  color: var(--input-fg);
+  border-color: var(--input-border);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+select option {
+  background-color: var(--input-bg);
+  color: var(--input-fg);
+}
+
+/* Champs désactivés / en lecture seule */
+input[readonly] {
+  opacity: 0.75;
+}
+
+/* Barre de défilement discrète en sombre */
+html.dark ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: #081634;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #24406b;
+  border-radius: 9999px;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #33558c;
+}

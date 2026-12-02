@@ -1,42 +1,49 @@
 import { NextResponse } from 'next/server'
-import { persistSession, AuthError, verifyCode } from '@/lib/auth'
-import { originOf, urlFor } from '@/lib/origin'
+import { currentUser } from '@/lib/auth'
+import { mailChannelStatus, selfVerificationEnabled } from '@/lib/mail'
+import { vaultAvailable } from '@/lib/vault'
 
 export const dynamic = 'force-dynamic'
 
-function redirectTo(request, path) {
-  return NextResponse.redirect(urlFor(request, path), { status: 303 })
-}
-
-/** Activation du compte : le code recu par email ouvre la session. */
-export async function POST(request) {
-  const form = await request.formData().catch(() => null)
-  const email = String(form?.get('email') ?? '').trim().toLowerCase()
-  const token = String(form?.get('code') ?? '').replace(/\s+/g, '')
-  const back = (message) =>
-    redirectTo(
-      request,
-      '/login?mode=verify&email=' +
-        encodeURIComponent(email) +
-        '&error=' +
-        encodeURIComponent(message)
-    )
-
-  if (!email || !token) return back('Saisissez le code reçu par email.')
-
-  for (const type of ['signup', 'magiclink']) {
-    try {
-      const session = await verifyCode({ email, token, type })
-      if (session?.access_token) {
-        await persistSession(session)
-        return redirectTo(request, '/')
-      }
-    } catch (error) {
-      const message = error instanceof AuthError ? error.message : String(error)
-      if (/expired|invalid|not found/i.test(message)) continue
-      return back(message)
-    }
+/**
+ * Diagnostic de configuration. Réservé aux administrateurs de plateforme
+ * (`PLATFORM_ADMIN_EMAILS`).
+ *
+ * Ne révèle jamais la valeur d'un secret : seulement sa présence. C'est la
+ * première page à ouvrir quand « aucun email ne part ».
+ */
+export async function GET() {
+  const user = await currentUser()
+  if (!user) {
+    return NextResponse.json({ ok: false, error: 'Authentification requise.' }, { status: 401 })
   }
 
-  return back('Code invalide ou expiré. Demandez-en un nouveau.')
+  const adminEmails = (process.env.PLATFORM_ADMIN_EMAILS ?? '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean)
+
+  if (!adminEmails.includes((user.email ?? '').toLowerCase())) {
+    return NextResponse.json({ ok: false, error: 'Accès réservé.' }, { status: 403 })
+  }
+
+  const mail = await mailChannelStatus()
+  // Le mode par défaut active les comptes sans code quand aucun canal n'existe.
+  const selfVerify = await selfVerificationEnabled({ hasChannel: mail.ok })
+
+  return NextResponse.json({
+    ok: true,
+    mail: {
+      channel: mail.canal,
+      configured: mail.ok,
+      detail: mail.detail,
+    },
+    signup: {
+      // « code » = le compte attend un code ; « auto » = activation immédiate.
+      activation: mail.ok ? 'code' : selfVerify ? 'auto' : 'bloquee',
+      self_verification: selfVerify,
+    },
+    vault: { available: vaultAvailable() },
+    app_url: process.env.APP_URL ?? null,
+  })
 }
