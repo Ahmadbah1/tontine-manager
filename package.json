@@ -1,0 +1,30 @@
+{
+  "name": "tontine-manager-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Gestion des tontines et cotisations au Cameroun — Next.js + Supabase",
+  "scripts": {
+    "dev": "next dev -H 0.0.0.0",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.5.2",
+    "@supabase/supabase-js": "2.45.6",
+    "lucide-react": "0.468.0",
+    "next": "15.5.29",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.20",
+    "postcss": "8.5.33",
+    "tailwindcss": "^3.4.13"
+  },
+  "overrides": {
+    "postcss": "$postcss"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}
